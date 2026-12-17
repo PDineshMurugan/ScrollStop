@@ -1,7 +1,6 @@
 package com.scrollcounter.app.detector
 
 import android.graphics.Rect
-import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
@@ -83,14 +82,12 @@ class AppDetector {
                 lastInstagramSignature = scan.signature
                 lastInstagramCountTime = now
                 isInstagramBaselinePending = scan.signature == null
-                Log.d(TAG, "[Instagram] Baseline established: ${scan.signature}")
             }
             TargetPlatform.YOUTUBE_SHORTS -> {
                 val scan = scanYouTube(rootNode)
                 lastYouTubeSignature = scan.signature
                 lastYouTubeCountTime = now
                 isYouTubeBaselinePending = scan.signature == null
-                Log.d(TAG, "[YouTube] Baseline established: ${scan.signature}")
             }
             TargetPlatform.NONE -> {}
         }
@@ -133,7 +130,6 @@ class AppDetector {
                     lastInstagramSignature = signature
                     lastInstagramCountTime = 0L // Allow immediate subsequent swipe
                     isInstagramBaselinePending = false
-                    Log.d(TAG, "[Instagram] Baseline resolved on initial Reel: $signature")
                     return ValidationResult(isNewContentScrolled = false, isStillInTarget = true, signature = signature)
                 }
 
@@ -143,7 +139,6 @@ class AppDetector {
                     if (elapsed >= MIN_DISTINCT_SIGNATURE_INTERVAL_MS) {
                         lastInstagramSignature = signature
                         lastInstagramCountTime = now
-                        Log.i(TAG, "[Instagram] Validated Reel scroll ($elapsed ms): $signature")
                         return ValidationResult(isNewContentScrolled = true, isStillInTarget = true, signature = signature)
                     }
                 }
@@ -171,7 +166,6 @@ class AppDetector {
                     lastYouTubeSignature = signature
                     lastYouTubeCountTime = 0L
                     isYouTubeBaselinePending = false
-                    Log.d(TAG, "[YouTube] Baseline resolved on initial Short: $signature")
                     return ValidationResult(isNewContentScrolled = false, isStillInTarget = true, signature = signature)
                 }
 
@@ -181,7 +175,6 @@ class AppDetector {
                     if (elapsed >= MIN_DISTINCT_SIGNATURE_INTERVAL_MS) {
                         lastYouTubeSignature = signature
                         lastYouTubeCountTime = now
-                        Log.i(TAG, "[YouTube] Validated Short scroll ($elapsed ms): $signature")
                         return ValidationResult(isNewContentScrolled = true, isStillInTarget = true, signature = signature)
                     }
                 }

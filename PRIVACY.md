@@ -27,9 +27,9 @@ The Accessibility Service is used strictly to:
 3. Display the unobtrusive floating scroll counter HUD over active Reels/Shorts and provide mindful alerts when your self-imposed daily limit is reached.
 
 ### Privacy Safeguards
-* **Immediate Event Discarding:** Any accessibility event originating from applications other than Instagram and YouTube is discarded instantly on the first line of code.
-* **No Access to Sensitive Data:** The Accessibility Service never reads passwords, private messages, camera or microphone data, contacts, or financial information (including banking and UPI apps).
-* **Zero Transmission:** All scroll counts, durations, and weekly analytics are stored locally on your device via Android DataStore / Encrypted SharedPreferences and are never transmitted over the internet.
+* **Package-Scoped Accessibility:** `accessibility_service_config.xml` restricts the Accessibility Service strictly to `com.instagram.android` and `com.google.android.youtube`.
+* **No Access to Sensitive Data:** The Accessibility Service never reads passwords, private messages, camera or microphone data, contacts, or financial information (including banking and UPI apps). Observed metadata used to deduplicate scroll counts is processed transiently in memory and is never persisted or logged in release builds.
+* **Zero Transmission:** All scroll counts, durations, and weekly analytics are stored locally in private app storage (`SharedPreferences` in `MODE_PRIVATE`, excluded from cloud and device-to-device backups) and are never transmitted over the internet.
 
 ---
 

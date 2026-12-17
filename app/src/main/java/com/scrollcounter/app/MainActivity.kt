@@ -89,6 +89,7 @@ enum class MainTab {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.decorView.filterTouchesWhenObscured = true
         setContent {
             ScrollStopTheme {
                 MainScreen()
@@ -141,9 +142,9 @@ fun MainScreen() {
                 isBatteryIgnored = checkBatteryOptimization(context)
             }
         }
-        val lifecycle = (context as ComponentActivity).lifecycle
-        lifecycle.addObserver(lifecycleObserver)
-        onDispose { lifecycle.removeObserver(lifecycleObserver) }
+        val lifecycle = (context as? ComponentActivity)?.lifecycle
+        lifecycle?.addObserver(lifecycleObserver)
+        onDispose { lifecycle?.removeObserver(lifecycleObserver) }
     }
 
     if (showResetConfirm) {

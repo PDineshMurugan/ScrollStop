@@ -18,16 +18,22 @@
     <application
         android:name=".ScrollCounterApp"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ScrollCounter">
+        android:theme="@style/Theme.ScrollCounter"
+        android:usesCleartextTraffic="false">
 
         <!-- Main Configuration Activity -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
             android:theme="@style/Theme.ScrollCounter">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

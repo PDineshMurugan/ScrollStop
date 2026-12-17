@@ -22,8 +22,8 @@ output.json
 
 # Local SDK and keystore configuration
 local.properties
+keystore.properties
 *.jks
-!app/scrollstop-release.jks
 *.keystore
 
 # VS Code

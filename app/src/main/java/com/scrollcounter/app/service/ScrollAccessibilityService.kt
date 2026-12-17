@@ -10,6 +10,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.content.ContextCompat
 import com.scrollcounter.app.ScrollCounterApp
 import com.scrollcounter.app.data.LimitMode
 import com.scrollcounter.app.detector.AppDetector
@@ -25,6 +26,7 @@ class ScrollAccessibilityService : AccessibilityService() {
     private var currentActivePlatform: TargetPlatform = TargetPlatform.NONE
     private var isTimerRunning = false
     private var isOverlayDismissedByUser = false
+    private var outOfTargetTicks = 0
 
     // Debounced validation candidate runnables
     private var pendingValidationRunnable: Runnable? = null
@@ -43,6 +45,26 @@ class ScrollAccessibilityService : AccessibilityService() {
     private val secondTickerRunnable = object : Runnable {
         override fun run() {
             if (currentActivePlatform != TargetPlatform.NONE) {
+                val activePkg = try {
+                    rootInActiveWindow?.packageName?.toString()
+                } catch (_: Exception) {
+                    null
+                }
+                val expectedPkg = when (currentActivePlatform) {
+                    TargetPlatform.INSTAGRAM_REELS -> AppDetector.PACKAGE_INSTAGRAM
+                    TargetPlatform.YOUTUBE_SHORTS -> AppDetector.PACKAGE_YOUTUBE
+                    TargetPlatform.NONE -> null
+                }
+                if (activePkg != expectedPkg) {
+                    outOfTargetTicks++
+                    if (outOfTargetTicks >= 2) {
+                        onLeaveTargetPlatform()
+                        return
+                    }
+                } else {
+                    outOfTargetTicks = 0
+                }
+
                 val prefs = ScrollCounterApp.instance.preferencesManager
                 val settings = prefs.settings.value
 
@@ -114,7 +136,12 @@ class ScrollAccessibilityService : AccessibilityService() {
         overlayManager = OverlayManager(this)
         try {
             val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
-            registerReceiver(screenReceiver, filter)
+            ContextCompat.registerReceiver(
+                this,
+                screenReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
         } catch (e: Exception) {
             Log.w(TAG, "Failed to register screenReceiver", e)
         }
@@ -316,6 +343,7 @@ class ScrollAccessibilityService : AccessibilityService() {
     private fun onLeaveTargetPlatform() {
         currentActivePlatform = TargetPlatform.NONE
         isOverlayDismissedByUser = false
+        outOfTargetTicks = 0
         cancelPendingValidation()
         appDetector.resetState()
         stopTimer()

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -43,14 +45,24 @@ android {
 
     signingConfigs {
         create("release") {
-            enableV1Signing = true
+            enableV1Signing = false
             enableV2Signing = true
-            val keystoreFile = file("scrollstop-release.jks")
-            if (keystoreFile.exists()) {
+            enableV3Signing = true
+            enableV4Signing = true
+
+            val keystorePropsFile = rootProject.file("keystore.properties")
+            val props = Properties()
+            if (keystorePropsFile.exists()) {
+                keystorePropsFile.inputStream().use { props.load(it) }
+            }
+
+            val envPath: String? = System.getenv("KEYSTORE_PATH") ?: props.getProperty("storeFile")
+            val keystoreFile = envPath?.let { file(it) }?.takeIf { it.exists() }
+            if (keystoreFile != null) {
                 storeFile = keystoreFile
-                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "scrollstop123"
-                keyAlias = System.getenv("KEY_ALIAS") ?: "scrollstop"
-                keyPassword = System.getenv("KEY_PASSWORD") ?: "scrollstop123"
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: props.getProperty("storePassword")
+                keyAlias = System.getenv("KEY_ALIAS") ?: props.getProperty("keyAlias")
+                keyPassword = System.getenv("KEY_PASSWORD") ?: props.getProperty("keyPassword")
             } else {
                 val debugConfig = getByName("debug")
                 storeFile = debugConfig.storeFile
@@ -73,11 +85,16 @@ android {
         }
         debug {
             isMinifyEnabled = false
-            // Use unified key if available so debug & release can update over each other seamlessly
-            val releaseKeystore = file("scrollstop-release.jks")
-            if (releaseKeystore.exists()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += listOf(
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json",
+                "META-INF/*.version"
+            )
         }
     }
 

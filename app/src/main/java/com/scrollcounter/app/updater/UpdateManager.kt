@@ -81,21 +81,29 @@ object UpdateManager {
                     val htmlUrl = json.optString("html_url", GITHUB_LATEST_RELEASE_URL)
                     val publishedAt = json.optString("published_at", "")
 
-                    // Find APK asset download url if attached
+                    // Find APK asset download url if attached (strictly allowlisted to this GitHub repo)
                     var apkUrl = ""
                     val assets = json.optJSONArray("assets")
                     if (assets != null) {
                         for (i in 0 until assets.length()) {
                             val asset = assets.getJSONObject(i)
                             val name = asset.optString("name", "")
-                            if (name.endsWith(".apk", ignoreCase = true)) {
-                                apkUrl = asset.optString("browser_download_url", "")
+                            val candidate = asset.optString("browser_download_url", "")
+                            if (name.endsWith(".apk", ignoreCase = true) &&
+                                candidate.startsWith("$GITHUB_REPO_URL/")
+                            ) {
+                                apkUrl = candidate
                                 break
                             }
                         }
                     }
                     if (apkUrl.isEmpty()) {
                         apkUrl = DIRECT_APK_DOWNLOAD_URL
+                    }
+                    val safeHtmlUrl = if (htmlUrl.startsWith("$GITHUB_REPO_URL/")) {
+                        htmlUrl
+                    } else {
+                        GITHUB_LATEST_RELEASE_URL
                     }
 
                     val cleanRemote = cleanVersion(tagName)
@@ -108,7 +116,7 @@ object UpdateManager {
                             name = releaseName,
                             body = body,
                             downloadUrl = apkUrl,
-                            htmlUrl = htmlUrl,
+                            htmlUrl = safeHtmlUrl,
                             publishedAt = publishedAt
                         )
                         val result = UpdateStatus.UpdateAvailable(releaseInfo)
@@ -164,6 +172,7 @@ object UpdateManager {
     }
 
     fun openBrowser(context: Context, url: String) {
+        if (!url.startsWith("https://")) return
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
